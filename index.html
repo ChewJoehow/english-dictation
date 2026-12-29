@@ -1,110 +1,842 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173f35"><title>英语听写助手 V5</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f35">
+<title>英语听写助手 V5</title>
+
 <style>
 :root{--g:#173f35;--p:#e9f2ed;--bg:#f4f7f4;--ink:#1e2924;--muted:#718078;--line:#e3ebe5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}header{background:var(--g);color:white;padding:25px 18px 48px}.head,main{max-width:1000px;margin:auto}.head{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#c7ed82;color:var(--g);display:grid;place-items:center;font-weight:900;font-size:23px}h1{font-size:22px;margin:0}.sub{font-size:12px;color:#d1e0d8;margin-top:4px}main{margin-top:-26px;position:relative;padding:0 14px 35px}.grid{display:grid;grid-template-columns:1.25fr .9fr;gap:14px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 8px 25px #163d2a0a}.top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.bar{height:7px;background:#edf1ee;border-radius:10px;margin:12px 0 18px;overflow:hidden}.fill{height:100%;background:#78a85e}.center{min-height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}.meaning{font-size:clamp(27px,4vw,40px);font-weight:800;margin:16px 0}.pill{background:var(--p);color:var(--g);border-radius:20px;padding:5px 10px;font-size:11px}.answer{color:var(--g);font-weight:750;margin-top:13px;font-size:18px}button{border:0;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}button:disabled{opacity:.35}.primary{background:var(--g);color:white}.soft{background:var(--p);color:var(--g)}.plain{background:#f0f3f1;color:#34443b}.full{width:100%}.tw{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}label{display:block;font-size:12px;color:var(--muted);margin:9px 0 6px}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white}textarea{min-height:155px;font-size:13px;line-height:1.55}.note,.status{font-size:12px;color:var(--muted);line-height:1.55}.status{color:var(--g);min-height:18px;margin-top:8px}.upload{border:1.5px dashed #b8c9be;background:#f8fbf8;border-radius:14px;padding:16px;text-align:center}.list{max-height:320px;overflow:auto}.entry{display:grid;grid-template-columns:28px 1fr auto;gap:7px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.entry small{display:block;color:var(--muted);margin-top:3px}.entry button{padding:6px 9px;font-size:11px}.stats{display:flex;gap:8px}.stat{flex:1;background:#f5f8f5;padding:10px;border-radius:12px}.stat b{display:block;color:var(--g);font-size:20px}.stat span{font-size:11px;color:var(--muted)}details summary{font-weight:750;cursor:pointer}@media(max-width:720px){.grid{grid-template-columns:1fr}}
-</style></head><body>
-<header><div class="head"><div class="logo">听</div><div><h1>英语听写助手</h1><div class="sub">固定四列表格专用识别版 · 上传照片自动换词库</div></div></div></header>
-<main><div class="grid"><div>
-<section class="card"><div class="top"><span id="book">示例词库</span><b id="count">1 / 27</b></div><div class="bar"><div class="fill" id="fill" style="width:3.7%"></div></div>
-<div class="center"><span class="note">听中文，写出对应英文</span><div class="meaning" id="cn">欺骗，作弊</div><span class="pill" id="type">单词</span><div class="answer" id="en" hidden>cheat</div></div>
-<button class="primary full" id="play">🔊 播放中文意思</button><div class="tw"><button class="plain" id="prev">← 上一个</button><button class="soft" id="next">下一个 →</button></div><div class="tri"><button class="plain" id="repeat">重听</button><button class="plain" id="show">显示答案</button><button class="plain" id="auto">▶ 连续听写</button></div><div class="status" id="speakStatus"></div></section>
-<section class="card"><b>听写设置</b><div class="tw"><div><label>连续听写间隔</label><select id="gap"><option>3</option><option selected>5</option><option>8</option><option>10</option><option>15</option></select></div><div><label>中文语音</label><select id="voice"><option value="female">女声优先</option><option value="any">系统默认</option></select></div></div><p class="note">语音取决于设备已安装的中文语音包；女声优先仅在系统提供中文女声时生效。</p></section>
-</div><aside>
-<section class="card"><b>上传你的单词表照片</b><p class="note">本版本只针对你指定的四列表格：序号｜英文单词｜中文释义｜相关短语及释义。请尽量让表格完整、正对镜头、不要只截到部分列。</p><div class="upload">📷<p><b>选择图片后自动识别并换库</b></p><input type="file" id="file" accept="image/*"></div><div class="status" id="ocrStatus">等待上传照片。</div>
-<details style="margin-top:12px"><summary>识别结果（可手动校正）</summary><p class="note">每行格式：中文意思 | 英文答案。上传后识别结果会填入此处；修正后点击应用。</p><textarea id="edit"></textarea><button class="soft full" id="apply" style="margin-top:8px">应用修正并替换词库</button></details></section>
-<section class="card"><div class="stats"><div class="stat"><b id="total">27</b><span>词库条目</span></div><div class="stat"><b id="cur">1</b><span>当前进度</span></div><div class="stat"><b id="left">26</b><span>剩余</span></div></div></section>
-<section class="card"><details open><summary>当前词库内容</summary><div class="list" id="list"></div></details></section>
-</aside></div></main>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans SC",sans-serif}
+header{background:var(--g);color:white;padding:25px 18px 48px}
+.head,main{max-width:1000px;margin:auto}
+.head{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:#c7ed82;color:var(--g);display:grid;place-items:center;font-weight:900;font-size:23px}
+h1{font-size:22px;margin:0}
+.sub{font-size:12px;color:#d1e0d8;margin-top:4px}
+main{margin-top:-26px;position:relative;padding:0 14px 35px}
+.grid{display:grid;grid-template-columns:1.25fr .9fr;gap:14px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 8px 25px #163d2a0a}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.bar{height:7px;background:#edf1ee;border-radius:10px;margin:12px 0 18px;overflow:hidden}
+.fill{height:100%;background:#78a85e}
+.center{min-height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+.meaning{font-size:clamp(27px,4vw,40px);font-weight:800;margin:16px 0}
+.pill{background:var(--p);color:var(--g);border-radius:20px;padding:5px 10px;font-size:11px}
+.answer{color:var(--g);font-weight:750;margin-top:13px;font-size:18px}
+button{border:0;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.35}
+.primary{background:var(--g);color:white}
+.soft{background:var(--p);color:var(--g)}
+.plain{background:#f0f3f1;color:#34443b}
+.full{width:100%}
+.tw{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+label{display:block;font-size:12px;color:var(--muted);margin:9px 0 6px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white}
+textarea{min-height:155px;font-size:13px;line-height:1.55}
+.note,.status{font-size:12px;color:var(--muted);line-height:1.55}
+.status{color:var(--g);min-height:18px;margin-top:8px}
+.upload{border:1.5px dashed #b8c9be;background:#f8fbf8;border-radius:14px;padding:16px;text-align:center}
+.list{max-height:320px;overflow:auto}
+.entry{display:grid;grid-template-columns:28px 1fr auto;gap:7px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.entry small{display:block;color:var(--muted);margin-top:3px}
+.entry button{padding:6px 9px;font-size:11px}
+.stats{display:flex;gap:8px}
+.stat{flex:1;background:#f5f8f5;padding:10px;border-radius:12px}
+.stat b{display:block;color:var(--g);font-size:20px}
+.stat span{font-size:11px;color:var(--muted)}
+details summary{font-weight:750;cursor:pointer}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="head">
+<div class="logo">听</div>
+<div>
+<h1>英语听写助手</h1>
+<div class="sub">固定四列表格专用识别版 · 上传照片自动换词库</div>
+</div>
+</div>
+</header>
+
+<main>
+<div class="grid">
+<div>
+
+<section class="card">
+<div class="top">
+<span id="book">示例词库</span>
+<b id="count">1 / 27</b>
+</div>
+
+<div class="bar">
+<div class="fill" id="fill" style="width:3.7%"></div>
+</div>
+
+<div class="center">
+<span class="note">听中文，写出对应英文</span>
+<div class="meaning" id="cn">欺骗，作弊</div>
+<span class="pill" id="type">单词</span>
+<div class="answer" id="en" hidden>cheat</div>
+</div>
+
+<button class="primary full" id="play">🔊 播放中文意思</button>
+
+<div class="tw">
+<button class="plain" id="prev">← 上一个</button>
+<button class="soft" id="next">下一个 →</button>
+</div>
+
+<div class="tri">
+<button class="plain" id="repeat">重听</button>
+<button class="plain" id="show">显示答案</button>
+<button class="plain" id="auto">▶ 连续听写</button>
+</div>
+
+<div class="status" id="speakStatus"></div>
+</section>
+
+<section class="card">
+<b>听写设置</b>
+
+<div class="tw">
+<div>
+<label>连续听写间隔</label>
+<select id="gap">
+<option>3</option>
+<option selected>5</option>
+<option>8</option>
+<option>10</option>
+<option>15</option>
+</select>
+</div>
+
+<div>
+<label>中文语音</label>
+<select id="voice">
+<option value="female">女声优先</option>
+<option value="any">系统默认</option>
+</select>
+</div>
+</div>
+
+<p class="note">语音取决于设备已安装的中文语音包；女声优先仅在系统提供中文女声时生效。</p>
+</section>
+
+</div>
+
+<aside>
+
+<section class="card">
+<b>上传你的单词表照片</b>
+
+<p class="note">
+本版本专门识别四列表格：
+序号｜英文单词｜中文释义｜相关短语及释义。
+请尽量让表格完整、正对镜头，不要只截到部分列。
+</p>
+
+<div class="upload">
+📷
+<p><b>选择图片后自动识别并换库</b></p>
+<input type="file" id="file" accept="image/*">
+</div>
+
+<div class="status" id="ocrStatus">等待上传照片。</div>
+
+<details style="margin-top:12px">
+<summary>识别结果（可手动校正）</summary>
+
+<p class="note">每行格式：中文意思 | 英文答案。上传后识别结果会填入此处；修正后点击应用。</p>
+
+<textarea id="edit"></textarea>
+
+<button class="soft full" id="apply" style="margin-top:8px">应用修正并替换词库</button>
+</details>
+</section>
+
+<section class="card">
+<div class="stats">
+<div class="stat"><b id="total">27</b><span>词库条目</span></div>
+<div class="stat"><b id="cur">1</b><span>当前进度</span></div>
+<div class="stat"><b id="left">26</b><span>剩余</span></div>
+</div>
+</section>
+
+<section class="card">
+<details open>
+<summary>当前词库内容</summary>
+<div class="list" id="list"></div>
+</details>
+</section>
+
+</aside>
+</div>
+</main>
+
 <script>
-const seed=[["欺骗，作弊","cheat","单词"],["考试作弊","cheat in the exam","短语"],["检查","check","单词"],["结账离开；核实","check out","短语"],["选择","choose","单词"],["选择做某事","choose to do sth.","短语"],["声称；索要","claim","单词"],["声称做某事","claim to do sth.","短语"],["索要赔偿","claim compensation","短语"],["打扫","clean","单词"],["清理干净","clean up","短语"],["攀，爬","climb","单词"],["爬山","climb mountains","短语"],["关闭","close","单词"],["停业，倒闭","close down","短语"],["收集","collect","单词"],["集邮","collect stamps","短语"],["筹款","collect money","短语"],["结合","combine","单词"],["将 A 与 B 结合","combine A with B","短语"],["来","come","单词"],["偶遇","come across","短语"],["想出（主意或计划等）","come up with","短语"],["安慰","comfort","单词"],["安慰某人","comfort sb.","短语"],["评论","comment","单词"],["对某事发表评论","comment on sth.","短语"]];
-let rows=seed.map(x=>[...x]),pos=0,autoTimer=null;const $=id=>document.getElementById(id);
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function render(){let r=rows[pos];$("cn").textContent=r[0];$("en").textContent=r[1];$("type").textContent=r[2];$("en").hidden=true;$("show").textContent="显示答案";$("count").textContent=`${pos+1} / ${rows.length}`;$("fill").style.width=((pos+1)/rows.length*100)+"%";$("prev").disabled=pos===0;$("next").disabled=pos===rows.length-1;$("total").textContent=rows.length;$("cur").textContent=pos+1;$("left").textContent=rows.length-pos-1;$("list").innerHTML=rows.map((r,i)=>`<div class="entry"><span>${i+1}.</span><span>${escapeHtml(r[0])}<small>${escapeHtml(r[1])}</small></span><button class="soft" data-i="${i}">跳转</button></div>`).join("");$("list").querySelectorAll("button").forEach(b=>b.onclick=()=>{stopAuto();pos=+b.dataset.i;render();});}
-function speak(){if(!("speechSynthesis"in window)){ $("speakStatus").textContent="浏览器不支持语音播报，请使用 Chrome。";return;}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(rows[pos][0]);u.lang="zh-CN";u.rate=.88;let vs=speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang));if(vs.length)u.voice=$("voice").value==="female"?(vs.find(v=>/female|woman|xiaoxiao|tingting|huihui|yaoyao|xiaoyi/i.test(v.name))||vs[0]):vs[0];speechSynthesis.speak(u);$("speakStatus").textContent="正在播放中文意思。";}
-function stopAuto(){if(autoTimer)clearInterval(autoTimer);autoTimer=null;$("auto").textContent="▶ 连续听写";}
-function step(){if(pos<rows.length-1){pos++;render();speak();}else{stopAuto();$("speakStatus").textContent="本组听写完成。";}}
-$("play").onclick=speak;$("repeat").onclick=speak;$("prev").onclick=()=>{stopAuto();if(pos){pos--;render();speak();}};$("next").onclick=()=>{stopAuto();if(pos<rows.length-1){pos++;render();speak();}};$("show").onclick=()=>{$("en").hidden=!$("en").hidden;$("show").textContent=$("en").hidden?"显示答案":"隐藏答案";};$("auto").onclick=()=>{if(autoTimer){stopAuto();return;}$("auto").textContent="⏸ 暂停";speak();autoTimer=setInterval(step,Number($("gap").value)*1000);};
-function normalize(s){return s.replace(/^[①②③④⑤⑥⑦⑧⑨⑩\d.、()（）|]+/g,"").replace(/[，,。；;:：|]+$/g,"").trim();}
-function isZh(s){return /[\u3400-\u9fff]/.test(s);}
-function groupWords(words,scale=1){
- let tokens=words.filter(w=>w.text&&w.confidence>-1).map(w=>({text:w.text.trim(),x:(w.bbox.x0+w.bbox.x1)/2,y:(w.bbox.y0+w.bbox.y1)/2,w:w.bbox.x1-w.bbox.x0}));
- let lines=[];for(let t of tokens){let line=lines.find(l=>Math.abs(l.y-t.y)<16*scale);if(!line)lines.push(line={y:t.y,items:[]});line.items.push(t);}
- return lines.sort((a,b)=>a.y-b.y).map(l=>l.items.sort((a,b)=>a.x-b.x));
+
+const seed=[
+["欺骗，作弊","cheat","单词"],
+["考试作弊","cheat in the exam","短语"],
+["检查","check","单词"],
+["结账离开；核实","check out","短语"],
+["选择","choose","单词"],
+["选择做某事","choose to do sth.","短语"],
+["声称；索要","claim","单词"],
+["声称做某事","claim to do sth.","短语"],
+["索要赔偿","claim compensation","短语"],
+["打扫","clean","单词"],
+["清理干净","clean up","短语"],
+["攀，爬","climb","单词"],
+["爬山","climb mountains","短语"],
+["关闭","close","单词"],
+["停业，倒闭","close down","短语"],
+["收集","collect","单词"],
+["集邮","collect stamps","短语"],
+["筹款","collect money","短语"],
+["结合","combine","单词"],
+["将 A 与 B 结合","combine A with B","短语"],
+["来","come","单词"],
+["偶遇","come across","短语"],
+["想出（主意或计划等）","come up with","短语"],
+["安慰","comfort","单词"],
+["安慰某人","comfort sb.","短语"],
+["评论","comment","单词"],
+["对某事发表评论","comment on sth.","短语"]
+];
+
+let rows=seed.map(x=>[...x]);
+let pos=0;
+let autoTimer=null;
+
+const $=id=>document.getElementById(id);
+
+function escapeHtml(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
 }
-function pairPhraseRuns(words){
- let result=[];
- for(let line of groupWords(words)){
-  let runs=[];
-  for(let t of line){
-   let zh=isZh(t.text),kind=zh?"zh":(/[A-Za-z]/.test(t.text)?"en":"skip");if(kind==="skip")continue;
-   let last=runs[runs.length-1];
-   // merge adjacent same-script OCR tokens; allow normal word gaps, but separate side-by-side phrases
-   if(last&&last.kind===kind&&t.x-last.end<Math.max(42,t.w*2.3)){last.parts.push(t.text);last.end=t.x+t.w;}
-   else runs.push({kind,parts:[t.text],end:t.x+t.w});
-  }
-  // Pair English chunks with the next Chinese chunk on this visual line.
-  for(let i=0;i<runs.length-1;i++){if(runs[i].kind==="en"&&runs[i+1].kind==="zh"){
-   let en=normalize(runs[i].parts.join(" ")).replace(/^[①②③④⑤⑥⑦⑧⑨⑩]+/,"");
-   let cn=normalize(runs[i+1].parts.join(""));
-   if(en.length>1&&cn&&/[A-Za-z]/.test(en))result.push([cn,en,"短语"]);
-  }}
- }
- return result;
-}
-async function recognize(file){
- $("ocrStatus").textContent="正在加载 OCR 组件……";
- try{
-  if(!window.Tesseract)await new Promise((ok,no)=>{let s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s);});
-  const bitmap=await createImageBitmap(file),W=bitmap.width,H=bitmap.height;
-  let cv=document.createElement("canvas");cv.width=W;cv.height=H;let cx=cv.getContext("2d");cx.drawImage(bitmap,0,0);
-  // This book's four fixed columns: number / headword / Chinese definition / phrase-definition area.
-  // Ratios are calibrated to the supplied photographed page; keep a small inset to avoid grid lines.
-  const X=[0.000,0.071,0.165,0.365,1.000].map(v=>Math.round(v*W));
-  // Detect horizontal table rules by counting dark pixels across the image width.
-  let gray=cx.getImageData(0,0,W,H).data,proj=new Uint32Array(H);
-  for(let y=0;y<H;y++){let n=0;for(let x=Math.floor(W*.015);x<Math.floor(W*.99);x+=2){let k=(y*W+x)*4;if((gray[k]+gray[k+1]+gray[k+2])/3<118)n++;}proj[y]=n;}
-  let peaks=[];for(let y=2;y<H-2;y++)if(proj[y]>W*.105&&proj[y]>=proj[y-1]&&proj[y]>=proj[y+1])peaks.push(y);
-  let lines=[];for(let y of peaks){let last=lines[lines.length-1];if(last&&y-last.end<=5){last.end=y;last.sum+=proj[y];last.count++;}else lines.push({start:y,end:y,sum:proj[y],count:1});}
-  lines=lines.filter(l=>l.count>=1&&l.sum/l.count>W*.11).map(l=>Math.round((l.start+l.end)/2));
-  // Collapse near-duplicate detected rules.
-  let rules=[];for(let y of lines){if(!rules.length||y-rules[rules.length-1]>18)rules.push(y);else rules[rules.length-1]=Math.round((rules[rules.length-1]+y)/2);}
-  if(rules.length<4)throw new Error("未能检测到足够的表格横线。请上传完整、正对拍摄的四列表格照片。");
-  // Use row numbers as a cross-check; select consecutive table rules around the detected table.
-  const worker=await Tesseract.createWorker("eng+chi_sim",1,{logger:m=>{if(m.status)$("ocrStatus").textContent="识别中："+m.status+" "+Math.round((m.progress||0)*100)+"%";}});\n  await worker.setParameters({tessedit_pageseg_mode:"11"});
-  let found=[];
-  for(let r=0;r<rules.length-1;r++){
-   let y0=rules[r]+2,y1=rules[r+1]-2;if(y1-y0<25)continue;
-   // Ignore page chrome/header/footer by only accepting rows whose number/word cells contain readable text.
-   async function cell(col,psm=11){
-    let x0=X[col]+3,x1=X[col+1]-3,w=x1-x0,h=y1-y0;if(w<10||h<10)return {text:"",words:[]};
-    let c=document.createElement("canvas");c.width=w*2;c.height=h*2;c.getContext("2d").drawImage(cv,x0,y0,w,h,0,0,w*2,h*2);
-    let out=await worker.recognize(c,{rotateAuto:false,rectangle:{left:0,top:0,width:c.width,height:c.height}});
-    return {text:out.data.text||"",words:out.data.words||[]};
-   }
-   let num=await cell(0),word=await cell(1),def=await cell(2),right=await cell(3);
-   let n=(num.text.match(/\d{1,3}/)||[])[0],en=normalize(word.text.replace(/\n/g," "));
-   if(!n||!en||!/[A-Za-z]/.test(en))continue;
-   let zh=normalize(def.text.replace(/\n/g,""));
-   if(!zh||!isZh(zh))continue;
-   found.push([n,zh,en,pairPhraseRuns(right.words)]);
-  }
-  await worker.terminate();
-  if(found.length<2)throw new Error("识别到的有效单词行不足。请检查图片是否完整清晰。");
-  let output=[];
-  for(let [n,zh,en,phrases] of found){
-   output.push([zh,en,"单词"]);
-   for(let p of phrases)output.push(p);
-  }
-  // Dedupe and discard OCR junk.
-  let seen=new Set();output=output.filter(r=>{let k=r[0]+"|"+r[1];if(seen.has(k))return false;seen.add(k);return r[0]&&r[1]&&r[0].length<45&&r[1].length<70;});
-  if(output.length<found.length)throw new Error("识别结果不完整，未替换词库。请检查照片清晰度。");
-  rows=output;pos=0;$("book").textContent=`图片词库 · ${found.length} 个单词行`;render();
-  $("edit").value=output.map(r=>r[0]+" | "+r[1]).join("\n");
-  $("ocrStatus").textContent=`识别完成并已替换词库：${found.length} 个单词，${output.length-found.length} 个短语候选。请展开识别结果核对第四列配对；OCR 可能漏字或误识。`;
- }catch(e){$("ocrStatus").textContent="没有自动替换词库："+(e.message||e)+" 原词库已保留。可在识别结果区域手动修正。";}
-}
-$("file").onchange=e=>{if(e.target.files[0])recognize(e.target.files[0]);};
-$("apply").onclick=()=>{let a=$("edit").value.split(/\r?\n/).map(l=>{let p=l.split("|");return p.length>1?[normalize(p[0]),normalize(p.slice(1).join("|")),"修正"]:null;}).filter(x=>x&&x[0]&&x[1]);if(!a.length){$("ocrStatus").textContent="没有有效条目。";return;}rows=a;pos=0;$("book").textContent="手动修正词库";render();$("ocrStatus").textContent=`已应用 ${a.length} 条词库。`;};
+
+function render(){
+
+let r=rows[pos];
+
+$("cn").textContent=r[0];
+$("en").textContent=r[1];
+$("type").textContent=r[2];
+
+$("en").hidden=true;
+$("show").textContent="显示答案";
+
+$("count").textContent=`${pos+1} / ${rows.length}`;
+
+$("fill").style.width=((pos+1)/rows.length*100)+"%";
+
+$("prev").disabled=pos===0;
+$("next").disabled=pos===rows.length-1;
+
+$("total").textContent=rows.length;
+$("cur").textContent=pos+1;
+$("left").textContent=rows.length-pos-1;
+
+$("list").innerHTML=rows.map((r,i)=>`
+<div class="entry">
+<span>${i+1}.</span>
+<span>${escapeHtml(r[0])}<small>${escapeHtml(r[1])}</small></span>
+<button class="soft" data-i="${i}">跳转</button>
+</div>
+`).join("");
+
+$("list").querySelectorAll("button").forEach(b=>{
+b.onclick=()=>{
+stopAuto();
+pos=+b.dataset.i;
 render();
-</script></body></html>
+};
+});
+
+}
+
+function speak(){
+
+if(!("speechSynthesis" in window)){
+$("speakStatus").textContent="浏览器不支持语音播报，请使用 Chrome。";
+return;
+}
+
+speechSynthesis.cancel();
+
+let u=new SpeechSynthesisUtterance(rows[pos][0]);
+
+u.lang="zh-CN";
+u.rate=.88;
+
+let vs=speechSynthesis.getVoices().filter(v=>/^zh/i.test(v.lang));
+
+if(vs.length){
+u.voice=$("voice").value==="female"
+?(vs.find(v=>/female|woman|xiaoxiao|tingting|huihui|yaoyao|xiaoyi/i.test(v.name))||vs[0])
+:vs[0];
+}
+
+speechSynthesis.speak(u);
+
+$("speakStatus").textContent="正在播放中文意思。";
+}
+
+function stopAuto(){
+
+if(autoTimer)clearInterval(autoTimer);
+
+autoTimer=null;
+
+$("auto").textContent="▶ 连续听写";
+
+}
+
+function step(){
+
+if(pos<rows.length-1){
+pos++;
+render();
+speak();
+}else{
+stopAuto();
+$("speakStatus").textContent="本组听写完成。";
+}
+
+}
+
+$("play").onclick=speak;
+$("repeat").onclick=speak;
+
+$("prev").onclick=()=>{
+stopAuto();
+if(pos){
+pos--;
+render();
+speak();
+}
+};
+
+$("next").onclick=()=>{
+stopAuto();
+if(pos<rows.length-1){
+pos++;
+render();
+speak();
+}
+};
+
+$("show").onclick=()=>{
+$("en").hidden=!$("en").hidden;
+$("show").textContent=$("en").hidden?"显示答案":"隐藏答案";
+};
+
+$("auto").onclick=()=>{
+if(autoTimer){
+stopAuto();
+return;
+}
+
+$("auto").textContent="⏸ 暂停";
+
+speak();
+
+autoTimer=setInterval(step,Number($("gap").value)*1000);
+};
+
+function normalize(s){
+
+return s
+.replace(/^[①②③④⑤⑥⑦⑧⑨⑩\d.、()（）|]+/g,"")
+.replace(/[，,。；;:：|]+$/g,"")
+.trim();
+
+}
+
+function isZh(s){
+return /[\u3400-\u9fff]/.test(s);
+}
+
+function groupWords(words,scale=1){
+
+let tokens=words
+.filter(w=>w.text&&w.confidence>-1)
+.map(w=>({
+text:w.text.trim(),
+x:(w.bbox.x0+w.bbox.x1)/2,
+y:(w.bbox.y0+w.bbox.y1)/2,
+w:w.bbox.x1-w.bbox.x0
+}));
+
+let lines=[];
+
+for(let t of tokens){
+
+let line=lines.find(l=>Math.abs(l.y-t.y)<16*scale);
+
+if(!line)lines.push(line={y:t.y,items:[]});
+
+line.items.push(t);
+
+}
+
+return lines
+.sort((a,b)=>a.y-b.y)
+.map(l=>l.items.sort((a,b)=>a.x-b.x));
+
+}
+
+function pairPhraseRuns(words){
+
+let result=[];
+
+for(let line of groupWords(words)){
+
+let runs=[];
+
+for(let t of line){
+
+let zh=isZh(t.text);
+let kind=zh?"zh":(/[A-Za-z]/.test(t.text)?"en":"skip");
+
+if(kind==="skip")continue;
+
+let last=runs[runs.length-1];
+
+if(last&&last.kind===kind&&t.x-last.end<Math.max(42,t.w*2.3)){
+last.parts.push(t.text);
+last.end=t.x+t.w;
+}else{
+runs.push({
+kind,
+parts:[t.text],
+end:t.x+t.w
+});
+}
+
+}
+
+for(let i=0;i<runs.length-1;i++){
+
+if(runs[i].kind==="en"&&runs[i+1].kind==="zh"){
+
+let en=normalize(runs[i].parts.join(" "))
+.replace(/^[①②③④⑤⑥⑦⑧⑨⑩]+/,"");
+
+let cn=normalize(runs[i+1].parts.join(""));
+
+if(en.length>1&&cn&&/[A-Za-z]/.test(en)){
+result.push([cn,en,"短语"]);
+}
+
+}
+
+}
+
+}
+
+return result;
+
+}
+
+async function recognize(file){
+
+$("ocrStatus").textContent="正在加载 OCR 组件……";
+
+let worker=null;
+
+try{
+
+if(!window.Tesseract){
+
+await new Promise((ok,no)=>{
+
+let s=document.createElement("script");
+
+s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+
+s.onload=ok;
+s.onerror=()=>no(new Error("OCR 组件加载失败，请检查网络连接后重试。"));
+
+document.head.appendChild(s);
+
+});
+
+}
+
+const bitmap=await createImageBitmap(file);
+
+const W=bitmap.width;
+const H=bitmap.height;
+
+let cv=document.createElement("canvas");
+
+cv.width=W;
+cv.height=H;
+
+let cx=cv.getContext("2d");
+
+cx.drawImage(bitmap,0,0);
+
+// 四列表格实际比例：
+// 第一列序号
+// 第二列英文单词
+// 第三列中文释义
+// 第四列短语及中文释义
+
+const X=[
+0.000,
+0.071,
+0.207,
+0.457,
+1.000
+].map(v=>Math.round(v*W));
+
+// 检测表格横线
+
+let gray=cx.getImageData(0,0,W,H).data;
+
+let proj=new Uint32Array(H);
+
+for(let y=0;y<H;y++){
+
+let n=0;
+
+for(let x=Math.floor(W*.015);x<Math.floor(W*.99);x+=2){
+
+let k=(y*W+x)*4;
+
+if((gray[k]+gray[k+1]+gray[k+2])/3<118)n++;
+
+}
+
+proj[y]=n;
+
+}
+
+let peaks=[];
+
+for(let y=2;y<H-2;y++){
+
+if(
+proj[y]>W*.105&&
+proj[y]>=proj[y-1]&&
+proj[y]>=proj[y+1]
+){
+peaks.push(y);
+}
+
+}
+
+let lines=[];
+
+for(let y of peaks){
+
+let last=lines[lines.length-1];
+
+if(last&&y-last.end<=5){
+
+last.end=y;
+last.sum+=proj[y];
+last.count++;
+
+}else{
+
+lines.push({
+start:y,
+end:y,
+sum:proj[y],
+count:1
+});
+
+}
+
+}
+
+lines=lines
+.filter(l=>l.count>=1&&l.sum/l.count>W*.11)
+.map(l=>Math.round((l.start+l.end)/2));
+
+// 合并相近的横线
+
+let rules=[];
+
+for(let y of lines){
+
+if(!rules.length||y-rules[rules.length-1]>18){
+
+rules.push(y);
+
+}else{
+
+rules[rules.length-1]=Math.round(
+(rules[rules.length-1]+y)/2
+);
+
+}
+
+}
+
+if(rules.length<4){
+
+throw new Error("未能检测到足够的表格横线。请上传完整、正对拍摄的四列表格照片。");
+
+}
+
+// 初始化 OCR
+
+worker=await Tesseract.createWorker(
+"eng+chi_sim",
+1,
+{
+logger:m=>{
+
+if(m.status){
+
+$("ocrStatus").textContent=
+"识别中："+m.status+" "+
+Math.round((m.progress||0)*100)+"%";
+
+}
+
+}
+}
+);
+
+await worker.setParameters({
+tessedit_pageseg_mode:"11"
+});
+
+let found=[];
+
+// 按照每一行、每一列分别识别
+
+for(let r=0;r<rules.length-1;r++){
+
+let y0=rules[r]+2;
+let y1=rules[r+1]-2;
+
+if(y1-y0<25)continue;
+
+async function cell(col){
+
+let x0=X[col]+3;
+let x1=X[col+1]-3;
+
+let w=x1-x0;
+let h=y1-y0;
+
+if(w<10||h<10){
+return {text:"",words:[]};
+}
+
+let c=document.createElement("canvas");
+
+c.width=w*2;
+c.height=h*2;
+
+c.getContext("2d").drawImage(
+cv,
+x0,y0,w,h,
+0,0,w*2,h*2
+);
+
+let out=await worker.recognize(c,{
+rotateAuto:false,
+rectangle:{
+left:0,
+top:0,
+width:c.width,
+height:c.height
+}
+});
+
+return {
+text:out.data.text||"",
+words:out.data.words||[]
+};
+
+}
+
+// 四列分别识别
+
+let num=await cell(0);
+let word=await cell(1);
+let def=await cell(2);
+let right=await cell(3);
+
+// 检查序号
+
+let n=(num.text.match(/\d{1,3}/)||[])[0];
+
+let en=normalize(word.text.replace(/\n/g," "));
+
+if(!n||!en||!/[A-Za-z]/.test(en))continue;
+
+// 检查中文释义
+
+let zh=normalize(def.text.replace(/\n/g,""));
+
+if(!zh||!isZh(zh))continue;
+
+// 保存识别结果
+
+found.push([
+n,
+zh,
+en,
+pairPhraseRuns(right.words)
+]);
+
+}
+
+await worker.terminate();
+worker=null;
+
+if(found.length<2){
+
+throw new Error("识别到的有效单词行不足。请检查图片是否完整清晰。");
+
+}
+
+// 生成听写词库
+
+let output=[];
+
+for(let [n,zh,en,phrases] of found){
+
+output.push([zh,en,"单词"]);
+
+for(let p of phrases){
+
+output.push(p);
+
+}
+
+}
+
+// 去重
+
+let seen=new Set();
+
+output=output.filter(r=>{
+
+let k=r[0]+"|"+r[1];
+
+if(seen.has(k))return false;
+
+seen.add(k);
+
+return r[0]&&r[1]&&r[0].length<45&&r[1].length<70;
+
+});
+
+if(output.length<found.length){
+
+throw new Error("识别结果不完整，未替换词库。请检查照片清晰度。");
+
+}
+
+// 自动替换原词库
+
+rows=output;
+
+pos=0;
+
+$("book").textContent=`图片词库 · ${found.length} 个单词行`;
+
+render();
+
+// 显示识别结果供人工校正
+
+$("edit").value=output
+.map(r=>r[0]+" | "+r[1])
+.join("\n");
+
+$("ocrStatus").textContent=
+`识别完成并已替换词库：${found.length} 个单词，${output.length-found.length} 个短语候选。请展开识别结果核对第四列配对；OCR 可能漏字或误识。`;
+
+}catch(e){
+
+if(worker){
+
+try{
+await worker.terminate();
+}catch(_){}
+
+}
+
+$("ocrStatus").textContent=
+"没有自动替换词库："+(e.message||e)+
+" 原词库已保留。可在识别结果区域手动修正。";
+
+}
+
+}
+
+// 选择图片后自动识别
+
+$("file").onchange=e=>{
+
+if(e.target.files[0]){
+
+recognize(e.target.files[0]);
+
+}
+
+};
+
+// 手动修正词库
+
+$("apply").onclick=()=>{
+
+let a=$("edit").value
+.split(/\r?\n/)
+.map(l=>{
+
+let p=l.split("|");
+
+return p.length>1
+?[normalize(p[0]),normalize(p.slice(1).join("|")),"修正"]
+:null;
+
+})
+.filter(x=>x&&x[0]&&x[1]);
+
+if(!a.length){
+
+$("ocrStatus").textContent="没有有效条目。";
+
+return;
+
+}
+
+rows=a;
+pos=0;
+
+$("book").textContent="手动修正词库";
+
+render();
+
+$("ocrStatus").textContent=`已应用 ${a.length} 条词库。`;
+
+};
+
+render();
+
+</script>
+</body>
+</html>
